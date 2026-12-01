@@ -12,9 +12,9 @@ const _realLock = '../tools/gradle-wrapper.lock';
 const _realProperties = 'android/gradle/wrapper/gradle-wrapper.properties';
 const _realJar = 'android/gradle/wrapper/gradle-wrapper.jar';
 
-// Lo que publica Gradle (https://gradle.org/release-checksums/, comprobado el 2026-11-17).
+// Lo que publica Gradle (https://gradle.org/release-checksums/, comprobado el 2026-12-01).
 const _distSum9 =
-    'f20c816177c0ff192881874852260771b462903aef3e794b0dac4759d1fda284';
+    '5b28389b6ce6c651f4b04d7d190462e436afca9282d16c2c646ca416fd9e2747';
 const _jarSum210 =
     '16caeaf66d57a0d1d2087fef6a97efa62de8da69afa5b908f40db35afc4342da';
 const _jarSum9 =
@@ -324,12 +324,12 @@ void main() {
   group('CA-020-14: los archivos reales del repositorio', () {
     test('CA-020-14: el lock lleva las sumas que publica Gradle', () {
       final lock = File(_realLock).readAsStringSync();
-      expect(lock, contains('distribution gradle-9.9.1-all.zip $_distSum9'));
+      expect(lock, contains('distribution gradle-9.9.3-all.zip $_distSum9'));
       expect(lock, contains('wrapper-jar 2.10 $_jarSum210'));
-      expect(lock, contains('wrapper-jar 9.9.1 $_jarSum9'));
+      expect(lock, contains('wrapper-jar 9.9.3 $_jarSum9'));
     });
 
-    test('CA-020-14: gradle-wrapper.properties lleva la suma de gradle-9.9.1-all.zip', () {
+    test('CA-020-14: gradle-wrapper.properties lleva la suma de gradle-9.9.3-all.zip', () {
       final props = File(_realProperties).readAsStringSync();
       expect(
         props,
@@ -337,7 +337,7 @@ void main() {
           RegExp('^distributionSha256Sum=$_distSum9\$', multiLine: true),
         ),
       );
-      expect(props, contains('gradle-9.9.1-all.zip'));
+      expect(props, contains('gradle-9.9.3-all.zip'));
     });
 
     test('CA-020-14: las propiedades reales pasan con un jar de prueba que el '
