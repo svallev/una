@@ -226,7 +226,9 @@ jobs:
       - name: XCTest del Swift en el simulador
         # Receta de `/ios-check` (pasos 1 y 2): compilar para el simulador y `xcodebuild test` con el
         # esquema `Runner` (lleva `RunnerTests`). Se elige el primer iPhone que traiga la imagen del
-        # ejecutor; sin ninguno, falla.
+        # ejecutor; sin ninguno, falla. Sin pruebas en paralelo: el esquema las tiene activadas y
+        # `xcodebuild` clonaba el simulador; en el ejecutor los clones a veces no arrancaban o iban tan
+        # lentos que tests distintos agotaban su tiempo en cada ejecución (2026-12-01, PR #113 y #116).
         working-directory: app
         run: |
           set -euo pipefail
@@ -241,7 +243,8 @@ jobs:
           xcrun simctl bootstatus "$SIM" -b
           flutter build ios --simulator --debug
           xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner \
-            -destination "platform=iOS Simulator,id=$SIM"
+            -destination "platform=iOS Simulator,id=$SIM" \
+            -parallel-testing-enabled NO
 
   store:
     name: Ficha

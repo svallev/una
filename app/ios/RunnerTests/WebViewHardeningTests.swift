@@ -208,20 +208,25 @@ class WebViewHardeningTests: XCTestCase {
     ])!
     let set = expectation(description: "cookie")
     store.httpCookieStore.setCookie(cookie) { set.fulfill() }
-    wait(for: [set], timeout: 10)
+    wait(for: [set], timeout: dataStoreTimeout)
     XCTAssertFalse(records(store).isEmpty, "antes hay datos")
 
-    XCTAssertEqual(call(hardening, "clearData", nil) as? Bool, true)
+    XCTAssertEqual(call(hardening, "clearData", nil, timeout: dataStoreTimeout) as? Bool, true)
     XCTAssertTrue(records(store).isEmpty, "después no queda nada")
     XCTAssertTrue(cookies(store).isEmpty)
 
     // Con la vista que se ve (al salir de la tarea), igual.
     let again = expectation(description: "cookie 2")
     store.httpCookieStore.setCookie(cookie) { again.fulfill() }
-    wait(for: [again], timeout: 10)
-    XCTAssertEqual(call(hardening, "clearData", ["id": id]) as? Bool, true)
+    wait(for: [again], timeout: dataStoreTimeout)
+    XCTAssertEqual(call(hardening, "clearData", ["id": id], timeout: dataStoreTimeout) as? Bool, true)
     XCTAssertTrue(cookies(store).isEmpty)
   }
+
+  /// Espera de las llamadas al almacén de datos de WebKit. La primera arranca en frío el proceso de
+  /// red de WebKit, que en el ejecutor de la CI (cargado) tardaba más de 10 s y tumbaba el test
+  /// (2026-12-01, PR #118). Un WebKit colgado sigue fallando, a los 30 s.
+  private let dataStoreTimeout: TimeInterval = 30
 
   private func records(_ store: WKWebsiteDataStore) -> [WKWebsiteDataRecord] {
     let done = expectation(description: "records")
@@ -230,7 +235,7 @@ class WebViewHardeningTests: XCTestCase {
       found = $0
       done.fulfill()
     }
-    wait(for: [done], timeout: 10)
+    wait(for: [done], timeout: dataStoreTimeout)
     return found
   }
 
@@ -241,7 +246,7 @@ class WebViewHardeningTests: XCTestCase {
       found = $0
       done.fulfill()
     }
-    wait(for: [done], timeout: 10)
+    wait(for: [done], timeout: dataStoreTimeout)
     return found
   }
 
