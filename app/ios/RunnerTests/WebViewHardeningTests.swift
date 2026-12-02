@@ -56,6 +56,13 @@ private final class FakeAction: WKNavigationAction {
 /// de la propia vista, y `clearData` vacía el almacén de datos web de verdad.
 class WebViewHardeningTests: XCTestCase {
 
+  /// Espera de todo lo que pasa por WebKit (cargar, mostrar, bloquear, el almacén de datos). XCTest
+  /// corre los tests en orden alfabético y el primero que toca WebKit arranca en frío sus procesos
+  /// (contenido y red): en el ejecutor de la CI, cargado, pasaba de 10 s y tumbaba ese test, fuera
+  /// cual fuera (2026-12-01 y 02, PR #113, #116 y #118). Solo cambia cuánto se espera: un WebKit
+  /// colgado sigue fallando, a los 30 s.
+  static let webKitTimeout: TimeInterval = 30
+
   private let id: Int64 = 7
 
   /// Una vista con lo que trae `webview_flutter_wkwebview` (configuración por defecto) y un canal
@@ -75,7 +82,7 @@ class WebViewHardeningTests: XCTestCase {
   /// Llama al canal y espera su respuesta (`clearData` responde más tarde, en el principal).
   private func call(
     _ hardening: WebViewHardening, _ method: String, _ arguments: Any? = nil,
-    timeout: TimeInterval = 10
+    timeout: TimeInterval = WebViewHardeningTests.webKitTimeout
   ) -> Any? {
     let done = expectation(description: method)
     var answer: Any?
@@ -146,7 +153,7 @@ class WebViewHardeningTests: XCTestCase {
     defer { try? FileManager.default.removeItem(at: file) }
     let loaded = expectation(for: NSPredicate { _, _ in view.url?.isFileURL == true }, evaluatedWith: nil)
     view.loadFileURL(file, allowingReadAccessTo: file)
-    wait(for: [loaded], timeout: 10)
+    wait(for: [loaded], timeout: Self.webKitTimeout)
     let state = call(hardening, "state", ["id": id]) as? [String: Bool]
     XCTAssertEqual(state?["noFileAccess"], false)
     XCTAssertEqual(call(hardening, "harden", ["id": id]) as? Bool, false)
@@ -187,12 +194,12 @@ class WebViewHardeningTests: XCTestCase {
     let (hardening, view) = make()
     let shown = expectation(for: NSPredicate { _, _ in view.url?.host == "una.test" }, evaluatedWith: nil)
     view.loadHTMLString("<h1>Una</h1>", baseURL: URL(string: "https://una.test/"))
-    wait(for: [shown], timeout: 10)
+    wait(for: [shown], timeout: Self.webKitTimeout)
     let reply = call(hardening, "destroy", ["id": id])
     XCTAssertTrue(reply == nil || reply is NSNull)
     let blank = expectation(
       for: NSPredicate { _, _ in view.url?.host != "una.test" && !view.isLoading }, evaluatedWith: nil)
-    wait(for: [blank], timeout: 10)
+    wait(for: [blank], timeout: Self.webKitTimeout)
   }
 
   // MARK: clearData
@@ -208,25 +215,20 @@ class WebViewHardeningTests: XCTestCase {
     ])!
     let set = expectation(description: "cookie")
     store.httpCookieStore.setCookie(cookie) { set.fulfill() }
-    wait(for: [set], timeout: dataStoreTimeout)
+    wait(for: [set], timeout: Self.webKitTimeout)
     XCTAssertFalse(records(store).isEmpty, "antes hay datos")
 
-    XCTAssertEqual(call(hardening, "clearData", nil, timeout: dataStoreTimeout) as? Bool, true)
+    XCTAssertEqual(call(hardening, "clearData", nil) as? Bool, true)
     XCTAssertTrue(records(store).isEmpty, "después no queda nada")
     XCTAssertTrue(cookies(store).isEmpty)
 
     // Con la vista que se ve (al salir de la tarea), igual.
     let again = expectation(description: "cookie 2")
     store.httpCookieStore.setCookie(cookie) { again.fulfill() }
-    wait(for: [again], timeout: dataStoreTimeout)
-    XCTAssertEqual(call(hardening, "clearData", ["id": id], timeout: dataStoreTimeout) as? Bool, true)
+    wait(for: [again], timeout: Self.webKitTimeout)
+    XCTAssertEqual(call(hardening, "clearData", ["id": id]) as? Bool, true)
     XCTAssertTrue(cookies(store).isEmpty)
   }
-
-  /// Espera de las llamadas al almacén de datos de WebKit. La primera arranca en frío el proceso de
-  /// red de WebKit, que en el ejecutor de la CI (cargado) tardaba más de 10 s y tumbaba el test
-  /// (2026-12-01, PR #118). Un WebKit colgado sigue fallando, a los 30 s.
-  private let dataStoreTimeout: TimeInterval = 30
 
   private func records(_ store: WKWebsiteDataStore) -> [WKWebsiteDataRecord] {
     let done = expectation(description: "records")
@@ -235,7 +237,7 @@ class WebViewHardeningTests: XCTestCase {
       found = $0
       done.fulfill()
     }
-    wait(for: [done], timeout: dataStoreTimeout)
+    wait(for: [done], timeout: Self.webKitTimeout)
     return found
   }
 
@@ -246,7 +248,7 @@ class WebViewHardeningTests: XCTestCase {
       found = $0
       done.fulfill()
     }
-    wait(for: [done], timeout: dataStoreTimeout)
+    wait(for: [done], timeout: Self.webKitTimeout)
     return found
   }
 
@@ -260,11 +262,11 @@ class WebViewHardeningTests: XCTestCase {
     view.navigationDelegate = delegate
     let shown = expectation(for: NSPredicate { _, _ in view.url?.host == "una.test" && !view.isLoading }, evaluatedWith: nil)
     view.loadHTMLString("<h1>Una</h1>", baseURL: URL(string: "https://una.test/"))
-    wait(for: [shown], timeout: 10)
+    wait(for: [shown], timeout: Self.webKitTimeout)
     let reply = call(hardening, "debugKillContentProcess", ["id": id])
     XCTAssertTrue(reply == nil || reply is NSNull)
     let gone = expectation(for: NSPredicate { _, _ in delegate.terminated }, evaluatedWith: nil)
-    wait(for: [gone], timeout: 10)
+    wait(for: [gone], timeout: Self.webKitTimeout)
     // Sin esa vista no hace nada y responde igual.
     let other = call(hardening, "debugKillContentProcess", ["id": 99])
     XCTAssertTrue(other == nil || other is NSNull)
@@ -335,7 +337,7 @@ class WebViewHardeningTests: XCTestCase {
     let shown = expectation(
       for: NSPredicate { _, _ in view.url?.host == "una.test" && !view.isLoading }, evaluatedWith: nil)
     view.loadHTMLString("<h1>Una</h1>", baseURL: URL(string: "https://una.test/"))
-    wait(for: [shown], timeout: 10)
+    wait(for: [shown], timeout: Self.webKitTimeout)
     XCTAssertEqual(sent.map(\.0), ["mainFrameRequest"])
     XCTAssertEqual(sent.first?.1["id"] as? Int64, id)
     XCTAssertEqual(sent.first?.1["redirect"] as? Bool, false)
@@ -353,7 +355,7 @@ class WebViewHardeningTests: XCTestCase {
       for: NSPredicate { _, _ in view.url?.path == "/\(page)" && !view.isLoading },
       evaluatedWith: nil)
     view.loadHTMLString("<h1>\(page)</h1>", baseURL: URL(string: "https://una.test/\(page)"))
-    wait(for: [shown], timeout: 10)
+    wait(for: [shown], timeout: Self.webKitTimeout)
   }
 
   func testHardenAndEveryMainFrameRequestPrepareTheWebDataBeforeTheLoad() {
@@ -457,7 +459,7 @@ class WebViewHardeningTests: XCTestCase {
         for: NSPredicate { _, _ in view.url?.path == "/\(page)" && !view.isLoading },
         evaluatedWith: nil)
       view.loadHTMLString("<h1>\(page)</h1>", baseURL: URL(string: "https://una.test/\(page)"))
-      wait(for: [shown], timeout: 10)
+      wait(for: [shown], timeout: Self.webKitTimeout)
     }
     XCTAssertEqual(sent, [false, false])
   }
@@ -476,7 +478,7 @@ class WebViewHardeningTests: XCTestCase {
       for: NSPredicate { _, _ in sent.contains("downloadBlocked") && !view.isLoading },
       evaluatedWith: nil)
     view.load(URLRequest(url: URL(string: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK")!))
-    wait(for: [blocked], timeout: 10)
+    wait(for: [blocked], timeout: Self.webKitTimeout)
     XCTAssertNotEqual(view.url?.scheme, "data", "no se muestra")
   }
 
@@ -493,12 +495,12 @@ class WebViewHardeningTests: XCTestCase {
       for: NSPredicate { _, _ in sent.contains("downloadBlocked") && !view.isLoading },
       evaluatedWith: nil)
     view.load(URLRequest(url: URL(string: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK")!))
-    wait(for: [blocked], timeout: 10)
+    wait(for: [blocked], timeout: Self.webKitTimeout)
     XCTAssertEqual(inner.started, [])
     let shown = expectation(
       for: NSPredicate { _, _ in view.url?.host == "una.test" && !view.isLoading }, evaluatedWith: nil)
     view.loadHTMLString("<h1>Una</h1>", baseURL: URL(string: "https://una.test/a"))
-    wait(for: [shown], timeout: 10)
+    wait(for: [shown], timeout: Self.webKitTimeout)
     XCTAssertEqual(inner.started, ["https://una.test/a"])
   }
 
@@ -554,7 +556,7 @@ class WebViewHardeningTests: XCTestCase {
       window.seen.push(e.target.id);},true);</script>
       <input type=file id=f><label for=f id=l>L</label><button id=b>B</button>
       """, baseURL: URL(string: "https://una.test/"))
-    wait(for: [shown], timeout: 10)
+    wait(for: [shown], timeout: Self.webKitTimeout)
     let done = expectation(description: "js")
     var result: Any?
     view.evaluateJavaScript(
@@ -568,7 +570,7 @@ class WebViewHardeningTests: XCTestCase {
       result = value
       done.fulfill()
     }
-    wait(for: [done], timeout: 10)
+    wait(for: [done], timeout: Self.webKitTimeout)
     XCTAssertEqual(result as? String, "l,b|NotAllowedError")
   }
 
@@ -637,13 +639,13 @@ class WebViewHardeningTests: XCTestCase {
         for: NSPredicate { _, _ in view.url?.host == "una.test" && !view.isLoading },
         evaluatedWith: nil)
       view.loadHTMLString("<h1>Una</h1>", baseURL: URL(string: "https://una.test/"))
-      wait(for: [shown], timeout: 10)
+      wait(for: [shown], timeout: Self.webKitTimeout)
     }
     func run() {
       for js in loose {
         let done = expectation(description: "js")
         view.evaluateJavaScript(js) { _, _ in done.fulfill() }
-        wait(for: [done], timeout: 10)
+        wait(for: [done], timeout: Self.webKitTimeout)
         RunLoop.main.run(until: Date().addingTimeInterval(0.5))
       }
     }
@@ -655,7 +657,7 @@ class WebViewHardeningTests: XCTestCase {
     run()
     let asked = expectation(
       for: NSPredicate { _, _ in FilePanelBlocker.requests(of: view) == 2 }, evaluatedWith: nil)
-    wait(for: [asked], timeout: 10)
+    wait(for: [asked], timeout: Self.webKitTimeout)
     // `harden` vuelve a poner el script.
     XCTAssertEqual(call(hardening, "harden", ["id": id]) as? Bool, true)
   }
