@@ -10,9 +10,9 @@
 
 ## Estado
 
-🛠️ **F5 Endurecimiento** (fase actual). La app Flutter está implementada en `app/` con las specs **001 a 024** hechas: primer uso, crear, completar, eliminar con deshacer, editar, listado y reordenar, adjuntos (varias fotos en carrusel, PDF y web), Ajustes, notificaciones, ocultar «Recientes», idioma ES/EN, modo siempre claro e iconos. Las specs 020 a 024 cubren la puerta de publicación, la auditoría en dispositivo y sus correcciones, la política de privacidad y la ficha de tienda. La web (landing y páginas de Privacidad, Licencias, Ayuda y error; specs 025 a 027) vive en su propio repositorio, [svallev/una-web](https://github.com/svallev/una-web) ([ADR-0029](docs/adr/0029-la-web-en-su-propio-repositorio.md)).
+🛠️ **F-iOS** (fase actual: la paridad en iOS, spec 028, se cerró el 2026-11-23; lo siguiente está por decidir). La app Flutter está implementada en `app/` con las specs **001 a 024** hechas: primer uso, crear, completar, eliminar con deshacer, editar, listado y reordenar, adjuntos (varias fotos en carrusel, PDF y web), Ajustes, notificaciones, ocultar «Recientes», idioma ES/EN, modo siempre claro e iconos. Las specs 020 a 024 cubren la puerta de publicación, la auditoría en dispositivo y sus correcciones, la política de privacidad y la ficha de tienda. La **028** lleva todo eso a iOS con paridad con Android (divergencias registradas en la spec; [ADR-0030](docs/adr/0030-notificaciones-en-ios.md) a [0032](docs/adr/0032-copias-de-seguridad-en-ios-sin-adjuntos.md)). La web (landing y páginas de Privacidad, Licencias, Ayuda y error; specs 025 a 027) vive en su propio repositorio, [svallev/una-web](https://github.com/svallev/una-web) ([ADR-0029](docs/adr/0029-la-web-en-su-propio-repositorio.md)).
 
-- **Android primero.** iOS se decidirá al final (no hay Xcode por ahora).
+- **Android primero.** iOS funciona con paridad (spec 028, verificada en un iPad con VoiceOver; la CI compila iOS y pasa sus tests XCTest). Distribuir en iOS (TestFlight y App Store) está **pendiente (I9)**: requiere antes la política de privacidad con iOS.
 - **Sin publicar.** Es un proyecto personal de aprendizaje del ciclo completo: de momento no se sube a Google Play ni hay testers. Lo que falta para la primera subida es la lista cerrada de **F6** en [docs/PLAN.md](docs/PLAN.md).
 - Fases, riesgos y decisiones: [docs/PLAN.md](docs/PLAN.md).
 
@@ -31,7 +31,7 @@ Son entornos de prueba, no la publicación: ver [docs/PLAN.md](docs/PLAN.md) (F6
 |---|---|
 | [specs/constitution.md](specs/constitution.md) | Principios que no se negocian y Definition of Done |
 | [docs/PLAN.md](docs/PLAN.md) | Fases, hitos, riesgos, trazabilidad y decisiones pendientes |
-| [specs/](specs/) | Especificaciones (001–024; las de la web, 025–027, en `svallev/una-web`) y plantillas; cada una con su `plan.md` y `tasks.md` |
+| [specs/](specs/) | Especificaciones (001–024 y 028; las de la web, 025–027, en `svallev/una-web`) y plantillas; cada una con su `plan.md` y `tasks.md` |
 | [docs/adr/](docs/adr/) | Decisiones de arquitectura |
 | [docs/architecture.md](docs/architecture.md) | Capas, arranque, modelo de datos (Mermaid) |
 | [docs/security/](docs/security/) | Modelo de amenazas y checklist de seguridad |
@@ -57,7 +57,7 @@ spikes/     Pruebas técnicas de las primeras fases
 
 ## Stack (provisional)
 
-Flutter (versión en `.fvmrc`), Dart, SQLite con drift, Riverpod; Android 8+ (API 26) e iOS 16+ (al final). La web vive en otro repositorio ([svallev/una-web](https://github.com/svallev/una-web)) y se aloja en Vercel. Justificación en [ADR-0001](docs/adr/0001-stack-tecnologico.md) y [ADR-0029](docs/adr/0029-la-web-en-su-propio-repositorio.md).
+Flutter (versión en `.fvmrc`), Dart, SQLite con drift, Riverpod; Android 8+ (API 26) e iOS 16+. La web vive en otro repositorio ([svallev/una-web](https://github.com/svallev/una-web)) y se aloja en Vercel. Justificación en [ADR-0001](docs/adr/0001-stack-tecnologico.md) y [ADR-0029](docs/adr/0029-la-web-en-su-propio-repositorio.md).
 
 ### Comandos
 
