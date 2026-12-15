@@ -197,6 +197,31 @@ void main() {
     });
 
     test(
+      'CA-023-18: los .md de .claude no compilan; lo demás de .claude, sí',
+      () async {
+        for (final f in [
+          '.claude/skills/post-merge/SKILL.md',
+          '.claude/agents/spec-task.md',
+        ]) {
+          await _expectFlags([f], build: false, store: false);
+        }
+        for (final f in [
+          '.claude/settings.json',
+          '.claude/hooks/session-start.sh',
+          '.claude/skills/caveman',
+          'x/.claude/a.md',
+        ]) {
+          await _expectFlags([f], build: true, store: false);
+        }
+        await _expectFlags(
+          ['.claude/agents/spec-task.md', 'app/lib/x.dart'],
+          build: true,
+          store: false,
+        );
+      },
+    );
+
+    test(
       'CA-023-18: un documento que no se compila junto a uno que sí',
       () async {
         await _expectFlags(
