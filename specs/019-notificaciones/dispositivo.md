@@ -49,7 +49,7 @@ Permiso reiniciado con `pm reset-permissions` (`granted=false`).
 ### Idioma (CA-019-20, 21, 22)
 
 - **[Hecho]** Sistema en inglés y app en **Español** (Ajustes → Idioma): la notificación sale con `android.title=SpannableString (Tarea actual)` (con la marca de idioma) y `android.text=String (Llamar a Marta)` (el texto de la tarea no se marca); el **canal** se queda en el idioma del sistema («Current task»).
-- **[Pendiente, 022]** La **voz** de TalkBack con `LocaleSpan` (S7 la comprobó a oído en el Xiaomi); el cambio de **idioma del sistema** (`LOCALE_CHANGED`) y el canal recreado: el emulador no cambia el idioma del sistema con `adb` sin pasar por los ajustes.
+- **[Resuelto en la 022: voz, Falla y Aceptada por el propietario (K-022-107 y 108, H-022-03); `LOCALE_CHANGED`, Pasa con límite (K-022-110)]** La **voz** de TalkBack con `LocaleSpan` (S7 la comprobó a oído en el Xiaomi); el cambio de **idioma del sistema** (`LOCALE_CHANGED`) y el canal recreado: el emulador no cambia el idioma del sistema con `adb` sin pasar por los ajustes.
 
 ### Arranque (CA-019-24, CA-001-09)
 
@@ -95,7 +95,7 @@ Al restaurar la hora real del emulador (después de simular hasta el 10/12) la a
 - **[Hecho]** Muestra 1 (13:49:59 móvil bloqueado y con la pantalla apagada; el proceso seguía en segundo plano, HyperOS no lo mata con `am kill`; alarma de las 13:55 con **ventana hasta ≈ 13:59**, `dumpsys alarm`: `window=+4m4s`): la notificación llegó a las **13:55:21** (**+21 s**). Título «Tarea actual», texto «Prueba 019».
 - **[Hecho]** Pantalla de bloqueo con PIN y la preferencia de «contenido sensible» **por defecto** (`lock_screen_allow_private_notifications=1`): el propietario vio **«Tarea actual / Prueba 019»** (la completa), como en S7 (CA-019-17).
 - **[Hecho]** Reinicio del móvil (por el propietario, 14:19; al volver se comprobó con la app **sin abrir**, `pidof` vacío y la pantalla de inicio delante): la alarma estaba **reprogramada** a las 18:55 (`RTC_WAKEUP`, ventana +1 h) por el aviso de arranque del sistema, sin haber abierto la app (CA-019-13).
-- **[Hecho, parcial]** Muestra de las **18:55** (leída a las 22:20 en `dumpsys alarm` y `dumpsys notification`, solo consulta, sin capturas): la alarma de la app `.profile` (`NOTIFICATION_ALARM`, `RTC_WAKEUP`, ventana +1 h) **saltó a las 19:10:02**, es decir **+15 min** sobre la hora (el sistema la agrupó casi al final de lo que permite su ventana mínima), y la app **dejó ya programada la de las 08:55 del 2026-10-14** (CA-019-12/13). Es la cifra de W = 15 min del objetivo, no un criterio de paso (CA-019-11). **No confirmado:** que el móvil estuviera bloqueado con la app cerrada en ese momento, qué vio el propietario con la preferencia en «oculto» y el arranque tocando la notificación; pasa a la 022.
+- **[Hecho, parcial]** Muestra de las **18:55** (leída a las 22:20 en `dumpsys alarm` y `dumpsys notification`, solo consulta, sin capturas): la alarma de la app `.profile` (`NOTIFICATION_ALARM`, `RTC_WAKEUP`, ventana +1 h) **saltó a las 19:10:02**, es decir **+15 min** sobre la hora (el sistema la agrupó casi al final de lo que permite su ventana mínima), y la app **dejó ya programada la de las 08:55 del 2026-10-14** (CA-019-12/13). Es la cifra de W = 15 min del objetivo, no un criterio de paso (CA-019-11). **No confirmado:** que el móvil estuviera bloqueado con la app cerrada en ese momento, qué vio el propietario con la preferencia en «oculto» y el arranque tocando la notificación; pasa a la 022. **Resuelto:** K-022-166 y 167 (2026-10-19) y, el tiempo de arranque, la sección del 2026-12-15.
 - **[Hecho, 2026-10-13 ~22:30]** Móvil restaurado: `lock_screen_allow_private_notifications` vuelve a **1** (comprobado) y `invalid.pending.app.profile` está **desinstalada** (la app base `invalid.pending.app` sigue instalada). La primera orden la bloqueó el clasificador de permisos de Claude Code y el propietario la autorizó de nuevo.
 
 ### Arranque en frío (CA-019-24, CA-001-09)
@@ -122,8 +122,8 @@ Al restaurar la hora real del emulador (después de simular hasta el 10/12) la a
 
 ## Pendiente de esta tarea (T-019-14)
 
-- **[Pendiente]** voz de TalkBack con `LocaleSpan` y cambio del **idioma del sistema** con el canal recreado (no hay forma fiable con `adb` en el emulador; S7 ya comprobó la voz en el Xiaomi). Va a la 022.
-- **[Pendiente]** App **a la vista** a la hora del aviso (CA-019-19a) en el dispositivo; lo cubren los tests.
+- **[Resuelto en la 022, K-022-107, 108 y 110]** voz de TalkBack con `LocaleSpan` y cambio del **idioma del sistema** con el canal recreado (no hay forma fiable con `adb` en el emulador; S7 ya comprobó la voz en el Xiaomi). Va a la 022.
+- **[Resuelto en la 022, K-022-055 y 169: Pasa]** App **a la vista** a la hora del aviso (CA-019-19a) en el dispositivo; lo cubren los tests.
 
 ## Auditoría 022 (spec 022, T-022-02, 2026-10-16)
 
@@ -181,3 +181,26 @@ Resultados de la auditoría en dispositivo que **no** necesitan el emulador ni e
 - **Entrega con «No molestar» y los modos de HyperOS** (K-022-171) — **Aceptada** · 2026-10-19 · propietario: «Con no molestar sé que las notificaciones no serán avisadas. Es justo lo que dice al activar no molestar.»
 - **Entrega tras actualizar la app** (K-022-172) — **Pasa con límite** · 2026-10-19 · Xiaomi · `adb install -r`: la alarma se conserva y sale a las 14:00:14; el *receiver* `MY_PACKAGE_REPLACED` no se vio.
 - **Entrega tras un cambio de huso** (K-022-173) — **Falla (H-022-06, baja)** · 2026-10-19 · Xiaomi · con el proceso vivo la alarma se mueve a las 13:55 de Londres y vuelve; con el proceso muerto no se mueve (HyperOS rechaza el arranque automático, `appops` 10008) hasta abrir la app. **Propietario, 2026-10-19 (T-022-14):** baja, destino la 024 (una línea), **sin** ayuda web («No hace falta indicarlo en la ayuda»). · **Cerrado como límite del sistema** (spec 024, CA-024-07): una línea en CA-019-13 y CL-019-4
+
+## Xiaomi: arranque desde la notificación y antes del primer desbloqueo (2026-12-15)
+
+Cierra las dos comprobaciones de la tabla CA → prueba (spec §13) que quedaron sin resultado en el Xiaomi: CA-019-24 abriendo desde la notificación y CA-019-30.
+
+**Método.** Con el permiso del propietario (presente), **sin capturas** y sin anotar el texto de sus tareas. Xiaomi 15T Pro (Android 17, HyperOS 3), con la **app real** `invalid.pending.app` 0.1.0 (2001) instalada el 2026-11-20 (no depurable; no se determinó de qué commit es), 3 notificaciones al día y el cable puesto. El propietario cambió la hora a mano y abrió la app después de cada cambio, porque HyperOS le tiene negado el inicio automático (`appops` 10008, `ignore`; H-022-06). Nunca se usó `am force-stop`.
+
+### CA-019-24: arranque en frío desde la notificación con la app cerrada — **Pasa**
+
+| Muestra | Aviso | Proceso antes del toque | `Displayed` (logcat) |
+|---|---|---|---|
+| 1 | 13:55 | muerto (`am kill`, `pidof` vacío) | **+298 ms** |
+| 2 | 18:55 | muerto (`am kill`, `pidof` vacío) | **+286 ms** |
+
+- **[Hecho]** En las dos, logcat enseña `notification_clicked`, el `START` con `act=invalid.pending.app.action.OPEN_CURRENT_TASK` y un proceso nuevo (`Start proc`): es un arranque en frío y desde la notificación. Se abrió la tarea actual (lo dijo el propietario) y la notificación salió de la bandeja (CA-019-19b). Las dos, muy por debajo de 1 s.
+- **[Límite]** Son dos muestras, no un p50, y `Displayed` no es comparable sin más con las pasadas de `am start -W -S` de T-019-15 (otra compilación y otra versión de Android).
+- **[Nota de método]** `am kill` no mata Una mientras sea una de las últimas apps usadas (HyperOS la deja en prioridad 400, `previous-improve`). Hubo que abrir otras apps del sistema (Ajustes, calculadora y reloj) y volver al inicio antes de repetirlo; la notificación y la alarma siguiente se conservan.
+
+### CA-019-30: reinicio sin desbloquear — **Pasa**
+
+- **[Hecho]** Reinicio con `adb reboot` a las 13:52 (reloj movido; bloqueo con **patrón**, no con PIN). A las 13:52:39, con el usuario en `RUNNING_LOCKED`, el sistema arrancó el proceso de la app por una difusión y la alarma de las 13:55 estaba **programada** sin desbloquear.
+- **[Hecho]** La notificación se publicó a las **13:55:03**, aún en `RUNNING_LOCKED`, con la versión genérica: **«Tarea actual» / «Tienes una tarea pendiente.»** (leída con `dumpsys notification`; el propietario leyó el texto en la pantalla de bloqueo). La siguiente alarma (18:55) quedó programada.
+- **[No vale]** Un primer intento, para las 08:55: el propietario desbloqueó el móvil por costumbre 55 s antes del aviso y salió la versión completa, que es lo correcto con el móvil ya desbloqueado.
