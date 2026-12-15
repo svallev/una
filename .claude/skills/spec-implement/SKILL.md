@@ -58,4 +58,4 @@ Relee los CA de su tarea → tests primero (fallan por la razón esperada) → i
 - Si la spec es ambigua o el código la contradice: **para y pregunta**. No reinterpretes la spec.
 - Dependencias nuevas: solo con la justificación de `threat-model.md §5` y avisando al usuario.
 - Informa del resultado real de los tests; si algo falla o se ha omitido, dilo.
-- Lo aprendido que sirve para otras tareas (trampas de una librería, del emulador…) va a la sección **Trampas** de `.claude/agents/spec-task.md`, no a la tabla Estado.
+- Lo aprendido que sirve para otras tareas (trampas de una librería, del emulador…) va al archivo de su tema en `docs/trampas/` (índice en la sección **Trampas** de `.claude/agents/spec-task.md`), no a la tabla Estado.

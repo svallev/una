@@ -38,7 +38,7 @@ Objetivo: que el desarrollo con Claude Code sea **consistente** (SDD, convencion
 
 ### 2.1 Sesiones cortas
 
-Para gastar menos contexto, cada spec se hace en varias sesiones que empiezan solo con archivos: **1. Spec** (revisión y aprobación) → **2. Plan** (`plan.md` + `tasks.md`) → **3…n. Implementación** (un coordinador que lee solo `tasks.md` y lanza un `spec-task` nuevo por tarea; se corta antes de usar el móvil o cada ~6 tareas, dejando la línea **Siguiente** de `tasks.md` al día) → **Cierre** (revisiones, DoD, PR). Las filas de Estado miden ≤ 3 líneas y cada `spec-task` lee solo las de sus dependencias; lo que sirve para otras tareas va a las **Trampas** de `spec-task.md`.
+Para gastar menos contexto, cada spec se hace en varias sesiones que empiezan solo con archivos: **1. Spec** (revisión y aprobación) → **2. Plan** (`plan.md` + `tasks.md`) → **3…n. Implementación** (un coordinador que lee solo `tasks.md` y lanza un `spec-task` nuevo por tarea; se corta antes de usar el móvil o cada ~6 tareas, dejando la línea **Siguiente** de `tasks.md` al día) → **Cierre** (revisiones, DoD, PR). Las filas de Estado miden ≤ 3 líneas y cada `spec-task` lee solo las de sus dependencias; lo que sirve para otras tareas va a las **Trampas** de su tema en `docs/trampas/`, y cada `spec-task` lee solo las de los temas que toca (índice en `spec-task.md`).
 
 Las tareas van **de una en una, en orden**. Se valoró hacer dos a la vez en *worktrees* y se descartó (propietario, 2026-09-28): gasta más tokens y disco (~10 GB por copia), hay fallos que solo se ven al juntarlas y en la 008 apenas había tareas independientes. Detalle en `.claude/skills/spec-implement/SKILL.md`.
 
