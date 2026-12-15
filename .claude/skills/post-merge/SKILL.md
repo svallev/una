@@ -25,7 +25,7 @@ Decisión del propietario (2026-10-14): tras **cada** PR fusionada se limpia tod
 - `tools/clean-workspace.sh` (simulación) y, si la lista es la esperada, `tools/clean-workspace.sh --apply`.
 - Borra `app/build`, `app/.dart_tool`, los `.gradle`/`.kotlin`/`.cxx` de Android, `coverage`, lo compilado de los spikes y los `.DS_Store`. Conserva `app/build/mastg-NNN` mientras la spec NNN no esté **Implementada**.
 - Nunca borra a mano lo que el script no lista. Algo nuevo que ocupe mucho y sea regenerable se añade **al script** (con su test en `app/test/tool/clean_workspace_test.dart`), no a esta sesión.
-- Después, `cd app && flutter pub get`, para que el análisis y el IDE sigan funcionando. La siguiente compilación tardará unos minutos más (recompila PDFium).
+- Después, `cd app && flutter pub get`, para que el análisis y el IDE sigan funcionando. La siguiente compilación tardará más: recompila la app entera y, en Android, vuelve a descargar PDFium (ya compilado), así que necesita conexión.
 
 ## 4. Fuera del repositorio (solo con el sí del propietario, cada vez)
 
