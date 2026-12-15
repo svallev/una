@@ -7,7 +7,7 @@ Objetivo: que el desarrollo con Claude Code sea **consistente** (SDD, convencion
 | Pieza | Ubicación | Estado |
 |---|---|---|
 | `CLAUDE.md` | raíz | ✅ Instalado |
-| Skills del proyecto (10 + `find-skills` adaptada) | `.claude/skills/` | ✅ Instaladas |
+| Skills del proyecto (11 + `find-skills` adaptada) | `.claude/skills/` | ✅ Instaladas |
 | Subagentes (5) | `.claude/agents/` | ✅ Instalados |
 | Permisos y hooks | `.claude/settings.json` + `.claude/hooks/*.sh` | ⏳ **Pendiente de que los instales tú** (ver §4). El modo automático de Claude Code, con buen criterio, no permite que Claude escriba su propia configuración de permisos y hooks. `.claude/hooks/block-sensitive-files.sh` ya existe, pero no hace nada hasta que `settings.json` lo referencie |
 | MCP | — | Ninguno nuevo (ver §5) |
@@ -20,6 +20,7 @@ Objetivo: que el desarrollo con Claude Code sea **consistente** (SDD, convencion
 | `/spec-implement NNN` | Plan → tareas → tests → código → verificación de los CA → DoD, en sesiones cortas con un `spec-task` por tarea (§2.1) | Implementar una spec aprobada |
 | `/spec-analyze NNN` | Revisión de solo lectura de la coherencia entre spec, plan y tareas (cobertura de CA, columna Toca, constitución, glosario, ambigüedades); deja `analisis.md` | Al final de la sesión de plan, antes de aprobarlo |
 | `/spec-converge NNN` | Compara el código y los tests con la spec, el plan y las tareas, y añade al final de `tasks.md` lo que falta, está a medias o contradice (`--informe`: solo informa) | Con todas las tareas hechas, antes del cierre; se repite hasta «Convergida» |
+| `/bug-fix <issue o descripción>` | Flujo ligero para un fallo: valorar (¿contradice un CA?, ¿cabe sin spec de corrección?), arreglar con un test que lo reproduce y verificar repitiendo la reproducción original; todo en `docs/bugs/AAAA-MM-DD-<slug>.md` | Cuando algo no hace lo que dice una spec aprobada y el arreglo es pequeño |
 | `/adr-new` | Nuevo ADR con matriz y consecuencias; actualiza el índice | Decisiones técnicas |
 | `/security-check` | Checklist de seguridad sobre el diff + política de skills y MCP | Antes de cada PR |
 | `/i18n-check` | Textos incrustados, claves ES/EN, plurales, glosario | Tras tocar UI |
