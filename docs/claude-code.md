@@ -7,7 +7,7 @@ Objetivo: que el desarrollo con Claude Code sea **consistente** (SDD, convencion
 | Pieza | Ubicación | Estado |
 |---|---|---|
 | `CLAUDE.md` | raíz | ✅ Instalado |
-| Skills del proyecto (8 + `find-skills` adaptada) | `.claude/skills/` | ✅ Instaladas |
+| Skills del proyecto (10 + `find-skills` adaptada) | `.claude/skills/` | ✅ Instaladas |
 | Subagentes (5) | `.claude/agents/` | ✅ Instalados |
 | Permisos y hooks | `.claude/settings.json` + `.claude/hooks/*.sh` | ⏳ **Pendiente de que los instales tú** (ver §4). El modo automático de Claude Code, con buen criterio, no permite que Claude escriba su propia configuración de permisos y hooks. `.claude/hooks/block-sensitive-files.sh` ya existe, pero no hace nada hasta que `settings.json` lo referencie |
 | MCP | — | Ninguno nuevo (ver §5) |
@@ -18,6 +18,8 @@ Objetivo: que el desarrollo con Claude Code sea **consistente** (SDD, convencion
 |---|---|---|
 | `/spec-new` | Crear `specs/NNN-*/spec.md` desde la plantilla y pasarla por `spec-reviewer` | Funcionalidad nueva |
 | `/spec-implement NNN` | Plan → tareas → tests → código → verificación de los CA → DoD, en sesiones cortas con un `spec-task` por tarea (§2.1) | Implementar una spec aprobada |
+| `/spec-analyze NNN` | Revisión de solo lectura de la coherencia entre spec, plan y tareas (cobertura de CA, columna Toca, constitución, glosario, ambigüedades); deja `analisis.md` | Al final de la sesión de plan, antes de aprobarlo |
+| `/spec-converge NNN` | Compara el código y los tests con la spec, el plan y las tareas, y añade al final de `tasks.md` lo que falta, está a medias o contradice (`--informe`: solo informa) | Con todas las tareas hechas, antes del cierre; se repite hasta «Convergida» |
 | `/adr-new` | Nuevo ADR con matriz y consecuencias; actualiza el índice | Decisiones técnicas |
 | `/security-check` | Checklist de seguridad sobre el diff + política de skills y MCP | Antes de cada PR |
 | `/i18n-check` | Textos incrustados, claves ES/EN, plurales, glosario | Tras tocar UI |
@@ -38,7 +40,7 @@ Objetivo: que el desarrollo con Claude Code sea **consistente** (SDD, convencion
 
 ### 2.1 Sesiones cortas
 
-Para gastar menos contexto, cada spec se hace en varias sesiones que empiezan solo con archivos: **1. Spec** (revisión y aprobación) → **2. Plan** (`plan.md` + `tasks.md`) → **3…n. Implementación** (un coordinador que lee solo `tasks.md` y lanza un `spec-task` nuevo por tarea; se corta antes de usar el móvil o cada ~6 tareas, dejando la línea **Siguiente** de `tasks.md` al día) → **Cierre** (revisiones, DoD, PR). Las filas de Estado miden ≤ 3 líneas y cada `spec-task` lee solo las de sus dependencias; lo que sirve para otras tareas va a las **Trampas** de su tema en `docs/trampas/`, y cada `spec-task` lee solo las de los temas que toca (índice en `spec-task.md`).
+Para gastar menos contexto, cada spec se hace en varias sesiones que empiezan solo con archivos: **1. Spec** (revisión y aprobación) → **2. Plan** (`plan.md` + `tasks.md`) → **3…n. Implementación** (un coordinador que lee solo `tasks.md` y lanza un `spec-task` nuevo por tarea; se corta antes de usar el móvil o cada ~6 tareas, dejando la línea **Siguiente** de `tasks.md` al día) → **Convergencia** (`/spec-converge`; si añade tareas, otra vuelta de implementación) → **Cierre** (revisiones, DoD, PR). La sesión de plan termina con `/spec-analyze`. Las filas de Estado miden ≤ 3 líneas y cada `spec-task` lee solo las de sus dependencias; lo que sirve para otras tareas va a las **Trampas** de su tema en `docs/trampas/`, y cada `spec-task` lee solo las de los temas que toca (índice en `spec-task.md`).
 
 Las tareas van **de una en una, en orden**. Se valoró hacer dos a la vez en *worktrees* y se descartó (propietario, 2026-09-28): gasta más tokens y disco (~10 GB por copia), hay fallos que solo se ven al juntarlas y en la 008 apenas había tareas independientes. Detalle en `.claude/skills/spec-implement/SKILL.md`.
 

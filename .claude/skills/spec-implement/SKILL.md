@@ -13,8 +13,9 @@ Cada spec pasa por varias sesiones; cada una empieza **solo con archivos** (nada
 | Sesión | Qué hace | Termina cuando |
 |---|---|---|
 | 1. Spec | `spec-reviewer`, decisiones del propietario, spec **Aprobada** | Commit de la spec |
-| 2. Plan | `plan.md` y `tasks.md` desde `specs/_templates/`; `security-reviewer` y `a11y-reviewer` sobre el plan si toca sus superficies | Plan **Aprobado** y commit |
+| 2. Plan | `plan.md` y `tasks.md` desde `specs/_templates/`; `security-reviewer` y `a11y-reviewer` sobre el plan si toca sus superficies; al final, `/spec-analyze NNN` | `/spec-analyze` sin críticos ni altos, plan **Aprobado** y commit |
 | 3…n. Implementación | Esta sesión coordina: lanza **un `spec-task` nuevo por tarea** y no programa ella misma | Punto natural: antes de una tarea que necesita el móvil del propietario, tras ~6 tareas o si el contexto pasa de ~150k |
+| Convergencia | `/spec-converge NNN` (§2.1): compara el código con la spec y añade a `tasks.md` lo que falte | «Convergida» (si añade tareas, vuelven las sesiones de implementación y después otra convergencia) |
 | Final. Cierre | Revisiones, DoD, PR (§3) | PR lista |
 
 Al cortar una sesión: la línea **Siguiente** de `tasks.md` dice qué tarea va después, y la sesión nueva empieza con "`/spec-implement NNN`".
@@ -44,9 +45,13 @@ Si se pide una sola tarea (`/spec-implement NNN T-NNN-XX`), lanza solo esa.
 
 Relee los CA de su tarea → tests primero (fallan por la razón esperada) → implementa lo mínimo respetando capas, tokens, l10n (`/strings-add`) y glosario → `dart format`, `flutter analyze --fatal-infos`, `flutter test` en verde → fila de Estado (≤ 3 líneas) → un commit `feat(NNN): …`.
 
+## 2.1 Convergencia (antes del cierre)
+
+Con todas las tareas hechas, en una sesión nueva: `/spec-converge NNN`. Si añade tareas (sección **Convergencia N** de `tasks.md`), se implementan como las demás, un `spec-task` por tarea, y se vuelve a converger. Tras 3 convergencias que siguen añadiendo tareas, para y explícaselo al propietario. Solo con «Convergida» se pasa al cierre.
+
 ## 3. Al terminar la spec (sesión de cierre)
 
-- Verifica **cada** CA contra su test (lista CA → test).
+- Verifica **cada** CA contra su test (lista CA → test; parte de la base de la última `/spec-converge`).
 - Ejecuta `/i18n-check`, `/tokens-validate` y `/security-check`, y los subagentes `a11y-reviewer` y `security-reviewer` sobre `git diff main...HEAD`; resuelve o registra los hallazgos.
 - Si hay UI: *goldens* frente al prototipo, y desviaciones registradas en `docs/design/prototype-deviations.md`.
 - Actualiza la documentación afectada (arquitectura, glosario, ADR) y lo que la spec pida en su §10.
