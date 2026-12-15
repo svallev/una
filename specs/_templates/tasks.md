@@ -16,7 +16,7 @@ Reglas: tareas **pequeñas** (≤ medio día), **ordenadas** (las dependencias a
 
 ## Estado
 
-Una fila por tarea, **≤ 3 líneas**: qué se hizo, dónde se verificó (tests, emulador), fallos encontrados y lo pendiente con **[Suposición]**/**[Pendiente]**. El detalle va en el mensaje del commit; lo que sirve para otras tareas, a las **Trampas** de `.claude/agents/spec-task.md`.
+Una fila por tarea, **≤ 3 líneas**: qué se hizo, dónde se verificó (tests, emulador), fallos encontrados y lo pendiente con **[Suposición]**/**[Pendiente]**. El detalle va en el mensaje del commit; lo que sirve para otras tareas, a las **Trampas** de su tema en `docs/trampas/` (índice en `.claude/agents/spec-task.md`).
 
 | Tareas | Estado | Commit |
 |---|---|---|

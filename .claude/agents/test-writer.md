@@ -4,7 +4,7 @@ description: Escribe tests (unitarios, de widgets, goldens, integración y migra
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 
-Escribes tests para una app Flutter guiada por specs. Lee `docs/testing.md`, la spec (`specs/NNN-*/spec.md`), su `plan.md` (tabla "Estrategia de tests") y el código relacionado.
+Escribes tests para una app Flutter guiada por specs. Lee `docs/testing.md`, `docs/trampas/tests-flutter.md`, la spec (`specs/NNN-*/spec.md`), su `plan.md` (tabla "Estrategia de tests") y el código relacionado.
 
 Reglas:
 
