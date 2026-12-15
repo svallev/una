@@ -38,6 +38,8 @@ is_build() {
     # Los que leen los tests de la app: glosario, modelo de amenazas, política de privacidad.
     docs/glossary.md|docs/security/threat-model.md|docs/legal/privacy-policy.md) return 0 ;;
     docs/*|specs/*) return 1 ;;
+    # Skills y subagentes: ningún test los lee. Los hooks y `settings.json` sí compilan (por prudencia).
+    .claude/*.md) return 1 ;;
     # El test de Data Safety lee `data-safety.md`; los de iconos, `icon-512.png`; el *golden* del
     # gráfico, `feature-graphic.png`.
     store/google-play/data-safety.md|store/google-play/icon-512.png|store/google-play/feature-graphic.png) return 0 ;;
