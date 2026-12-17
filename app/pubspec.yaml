@@ -8,7 +8,7 @@ environment:
 
 dependencies:
   characters: ^1.4.1
-  drift: ^2.35.4
+  drift: ^2.36.0
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -17,7 +17,7 @@ dependencies:
   intl: ^0.20.3
   path_provider: ^2.1.6
   pdfrx: 2.12.0
-  uuid: ^4.6.0
+  uuid: ^4.7.0
   # Spec 009 (ADR-0007/0016): WebView del sistema para la tarea web. Fijadas (P11).
   webview_flutter: 4.14.1
   webview_flutter_android: 4.14.1
@@ -32,7 +32,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   yaml: ^3.1.4
-  drift_dev: ^2.35.3
+  drift_dev: ^2.36.0
   build_runner: ^2.17.1
 
 flutter:
