@@ -26,12 +26,6 @@ private final class CloseRecorder: NSObject, WKUIDelegate {
   func webViewDidClose(_ webView: WKWebView) { closed += 1 }
 }
 
-/// Delegado de mentira: apunta si la página terminó de cargar.
-private final class LoadRecorder: NSObject, WKNavigationDelegate {
-  var finished = false
-  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { finished = true }
-}
-
 /// Un marco de mentira (principal o no).
 private final class FakeFrame: WKFrameInfo {
   private let main: Bool
@@ -65,25 +59,10 @@ class WebViewHardeningTests: XCTestCase {
   /// Espera de todo lo que pasa por WebKit (cargar, mostrar, bloquear, el almacén de datos). XCTest
   /// corre los tests en orden alfabético y el primero que toca WebKit arranca en frío sus procesos
   /// (contenido y red): en el ejecutor de la CI, cargado, pasaba de 10 s y tumbaba ese test, fuera
-  /// cual fuera (2026-12-01 y 02, PR #113, #116 y #118). Solo cambia cuánto se espera: un WebKit
-  /// colgado sigue fallando, a los 30 s.
-  static let webKitTimeout: TimeInterval = 30
-
-  /// Arranca los procesos de WebKit antes del primer test, con una página mínima y sin red, para
-  /// que ese arranque no gaste la espera de ninguno: con la CI muy cargada llegó a 31 s y tumbó dos
-  /// veces el primer test (2026-12-24, PR #134). No comprueba nada: si WebKit no arranca en este
-  /// margen, los tests corren igual y fallan con sus propias esperas.
-  override class func setUp() {
-    super.setUp()
-    let view = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
-    let loaded = LoadRecorder()
-    view.navigationDelegate = loaded
-    view.load(URLRequest(url: URL(string: "data:text/html,una")!))
-    let deadline = Date(timeIntervalSinceNow: 120)
-    while !loaded.finished && Date() < deadline {
-      RunLoop.current.run(mode: .default, before: Date(timeIntervalSinceNow: 0.1))
-    }
-  }
+  /// cual fuera (2026-12-01 y 02, PR #113, #116 y #118); con 30 s volvió a pasar: el proceso de red
+  /// tardó 31 s en arrancar (2026-12-24, PR #134). Solo cambia cuánto se espera: un WebKit colgado
+  /// sigue fallando, a los 90 s.
+  static let webKitTimeout: TimeInterval = 90
 
   private let id: Int64 = 7
 
