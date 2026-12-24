@@ -59,9 +59,10 @@ class WebViewHardeningTests: XCTestCase {
   /// Espera de todo lo que pasa por WebKit (cargar, mostrar, bloquear, el almacén de datos). XCTest
   /// corre los tests en orden alfabético y el primero que toca WebKit arranca en frío sus procesos
   /// (contenido y red): en el ejecutor de la CI, cargado, pasaba de 10 s y tumbaba ese test, fuera
-  /// cual fuera (2026-12-01 y 02, PR #113, #116 y #118). Solo cambia cuánto se espera: un WebKit
-  /// colgado sigue fallando, a los 30 s.
-  static let webKitTimeout: TimeInterval = 30
+  /// cual fuera (2026-12-01 y 02, PR #113, #116 y #118); con 30 s volvió a pasar: el proceso de red
+  /// tardó 31 s en arrancar (2026-12-24, PR #134). Solo cambia cuánto se espera: un WebKit colgado
+  /// sigue fallando, a los 90 s.
+  static let webKitTimeout: TimeInterval = 90
 
   private let id: Int64 = 7
 

@@ -15,7 +15,7 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.5.0
   intl: ^0.20.3
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   pdfrx: 2.12.0
   uuid: ^4.7.0
   # Spec 009 (ADR-0007/0016): WebView del sistema para la tarea web. Fijadas (P11).
