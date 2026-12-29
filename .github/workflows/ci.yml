@@ -229,6 +229,10 @@ jobs:
         # ejecutor; sin ninguno, falla. Sin pruebas en paralelo: el esquema las tiene activadas y
         # `xcodebuild` clonaba el simulador; en el ejecutor los clones a veces no arrancaban o iban tan
         # lentos que tests distintos agotaban su tiempo en cada ejecución (2026-12-01, PR #113 y #116).
+        # Un test que falla se repite una vez (2 intentos en total) y, si vuelve a fallar, el paso falla:
+        # el simulador del ejecutor se queda a ratos parado 2 o 3 minutos y tumba el test de WebKit que
+        # toque, aunque espere 90 s (2026-12-24, PR #134 y #136). A cambio, un fallo intermitente de
+        # verdad puede pasar a la segunda: el primer intento fallido sigue en el registro.
         working-directory: app
         run: |
           set -euo pipefail
@@ -244,7 +248,8 @@ jobs:
           flutter build ios --simulator --debug
           xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner \
             -destination "platform=iOS Simulator,id=$SIM" \
-            -parallel-testing-enabled NO
+            -parallel-testing-enabled NO \
+            -retry-tests-on-failure -test-iterations 2
 
   store:
     name: Ficha
