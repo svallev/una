@@ -587,6 +587,10 @@ void main() {
       },
     );
 
+    test('CA-028-20: un XCTest que falla se repite una sola vez', () {
+      expect(iosRuns, contains('-retry-tests-on-failure -test-iterations 2'));
+    });
+
     test('CA-028-20: fija PDFium y SQLite de iOS tras compilar', () {
       expect(iosRuns, contains('check-pdfium.sh --ios --require-built'));
       expect(
